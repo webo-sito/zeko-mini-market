@@ -12,18 +12,35 @@ h1{color:#ffc54a;letter-spacing:2px}p{color:#cdbca4}
 </style>
 </head>
 <body>
-<main><h1>ZEKO MINI MARKET</h1><p>Loading your experience…</p></main>
+<main id="loader"><h1>ZEKO MINI MARKET</h1><p>Loading your experience…</p></main>
+<script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
 <script>
 (async()=>{
- const base='https://raw.githubusercontent.com/webo-sito/zeko-mini-market/main/zeko/';
  try{
-  const response=await fetch(base+'index.html',{cache:'no-store'});
-  if(!response.ok)throw new Error('Could not load site files');
-  let page=await response.text();
-  page=page.replace('<head>','<head><base href="'+base+'">');
-  document.open();document.write(page);document.close();
+  if(!window.JSZip) throw new Error('ZIP library did not load');
+  const zipUrl='https://raw.githubusercontent.com/webo-sito/zeko-mini-market/main/zeko-mini-market.zip';
+  const response=await fetch(zipUrl,{cache:'no-store'});
+  if(!response.ok) throw new Error('Could not download site package ('+response.status+')');
+  const zip=await JSZip.loadAsync(await response.arrayBuffer());
+  const names=['zeko/index.html','zeko/style.css','zeko/script.js','zeko/config.js','zeko/assets/logo.webp','zeko/assets/icon.png'];
+  const files={};
+  for(const name of names){
+   const entry=zip.file(name);
+   if(!entry) throw new Error('Missing file in ZIP: '+name);
+   const blob=await entry.async('blob');
+   const type=name.endsWith('.css')?'text/css':name.endsWith('.js')?'text/javascript':name.endsWith('.png')?'image/png':name.endsWith('.webp')?'image/webp':'text/html';
+   files[name]=URL.createObjectURL(new Blob([blob],{type}));
+  }
+  let html=await zip.file('zeko/index.html').async('text');
+  html=html.replaceAll('href="style.css"','href="'+files['zeko/style.css']+'"')
+    .replaceAll('src="config.js"','src="'+files['zeko/config.js']+'"')
+    .replaceAll('src="script.js"','src="'+files['zeko/script.js']+'"')
+    .replaceAll('href="assets/icon.png"','href="'+files['zeko/assets/icon.png']+'"')
+    .replaceAll('href="assets/logo.webp"','href="'+files['zeko/assets/logo.webp']+'"')
+    .replaceAll('src="assets/logo.webp"','src="'+files['zeko/assets/logo.webp']+'"');
+  document.open();document.write(html);document.close();
  }catch(error){
-  document.querySelector('main').innerHTML='<h1>ZEKO MINI MARKET</h1><p>Please refresh in a moment.</p>';
+  document.getElementById('loader').innerHTML='<h1>ZEKO MINI MARKET</h1><p>'+String(error.message||error)+'</p><p>Please check your connection and refresh.</p>';
  }
 })();
 </script>
