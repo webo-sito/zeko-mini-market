@@ -1,63 +1,53 @@
-name: Deploy ZEKO MINI MARKET to GitHub Pages
+name: Publish ZEKO MINI MARKET files
 
 on:
   push:
     branches: [main]
 
 permissions:
-  contents: read
-  pages: write
-  id-token: write
+  contents: write
 
 concurrency:
-  group: pages
+  group: publish-zeko-files
   cancel-in-progress: true
 
 jobs:
-  build:
+  publish:
     runs-on: ubuntu-latest
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
-      - name: Prepare website from ZIP
+        with:
+          persist-credentials: true
+      - name: Extract and prepare website files
         run: |
-          mkdir -p _site
-          unzip -q zeko-mini-market.zip -d extracted
-          cp -a extracted/zeko/. _site/
+          unzip -q -o zeko-mini-market.zip -d extracted
+          cp -a extracted/zeko/. .
           python3 - <<'PY'
           from pathlib import Path
-          html = Path("_site/index.html")
+          html = Path("index.html")
           page = html.read_text()
           page = page.replace('viewBox="0 0 200 260"', 'viewBox="0 0 300 280"')
           html.write_text(page)
-          script = Path("_site/script.js")
+          script = Path("script.js")
           js = script.read_text()
           js = js.replace('function finish(){if(done)return;done=1;', 'function finish(){if(done===1)return;done=1;')
           js = js.replace('if(reduce){done=2;finish()}', 'if(reduce){finish()}')
           script.write_text(js)
-          readme = Path("_site/README.md")
+          readme = Path("README.md")
           if readme.exists():
               text = readme.read_text()
               text = text.replace('For users who prefer reduced motion, the intro is skipped.', 'For users who prefer reduced motion, the intro is skipped and page scrolling remains available.')
               readme.write_text(text)
           PY
-      - name: Confirm static site source
-        run: test -f _site/index.html
-      - name: Configure GitHub Pages
-        uses: actions/configure-pages@v5
-        with:
-          enablement: true
-      - name: Upload website artifact
-        uses: actions/upload-pages-artifact@v3
-        with:
-          path: _site
-  deploy:
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    runs-on: ubuntu-latest
-    needs: build
-    steps:
-      - name: Deploy to GitHub Pages
-        id: deployment
-        uses: actions/deploy-pages@v4
+      - name: Commit website files to the Pages source
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add index.html style.css script.js config.js assets README.md
+          if ! git diff --cached --quiet; then
+            git commit -m "Publish ZEKO website files to repository root"
+            git push
+          else
+            echo "Website files are already up to date."
+          fi
