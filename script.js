@@ -17,7 +17,11 @@ $('#c-pay').onclick=()=>{
 $('#close').onclick=()=>modal.hidden=true;modal.onclick=e=>{if(e.target===modal)modal.hidden=true};
 addEventListener('keydown',e=>{if(e.key==='Escape')modal.hidden=true});
 $('#copy').onclick=async()=>{try{await navigator.clipboard.writeText($('#payTxt').textContent);toast('Copied')}catch(e){toast('Press and hold the text to copy')}};
-/* Extra-links panel was intentionally removed; do not bind its old controls. */
+const list=$('#linkList'),links=$('#links'),all=$('#c-all');
+(C.social||[]).forEach(s=>{const li=document.createElement('li'),a=document.createElement('a');
+  a.innerHTML='<span></span><i>›</i>';a.firstChild.textContent=s.name;a.target='_blank';a.rel='noopener noreferrer';
+  ok(s.url)?a.href=s.url:(a.href='#',unset(a,s.name+' link'));li.appendChild(a);list.appendChild(li)});
+all.onclick=()=>{const open=links.hidden;links.hidden=!open;all.setAttribute('aria-expanded',open);if(open)setTimeout(()=>links.scrollIntoView({behavior:'smooth',block:'center'}),60)};
 
 /* ---------- canvas fx: smoke + sparks ---------- */
 const cv=$('#fx'),cx=cv.getContext('2d'),low=(navigator.hardwareConcurrency||4)<=4;
