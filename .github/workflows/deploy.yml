@@ -25,6 +25,7 @@ jobs:
           cp -a extracted/zeko/. .
           python3 - <<'PY'
           from pathlib import Path
+          import re
           html = Path("index.html")
           page = html.read_text()
           page = page.replace('viewBox="0 0 200 260"', 'viewBox="0 0 300 280"')
