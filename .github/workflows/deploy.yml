@@ -40,6 +40,15 @@ jobs:
               js,
               flags=re.S
           )
+          js = js.replace(
+              "$('#close').onclick=()=>modal.hidden=true;",
+              """const ip2=C.instapay2||{};
+          $('#c-pay2').onclick=()=>{
+            if(ip2.link) return void window.open(ip2.link,'_blank','noopener');
+            toast('Second InstaPay link is not set yet');
+          };
+          $('#close').onclick=()=>modal.hidden=true;"""
+          )
           script.write_text(js)
           readme = Path("README.md")
           if readme.exists():
@@ -53,6 +62,10 @@ jobs:
             instapay: {
               link: "https://ipn.eg/S/momenziko/instapay/3V017F",
               instructions: ""
+            },
+            instapay2: {
+              link: "https://ipn.eg/S/ahmedkamal2503/instapay/88wQxP",
+              owner: "ليكود"
             },
             facebook: "https://www.facebook.com/share/1A1Rrmf2Ln/?mibextid=wwXIfr",
             whatsapp: {
@@ -69,6 +82,15 @@ jobs:
           s = p.read_text()
           s = re.sub(r'\n\s*<button class="card all" id="c-all".*?</button>', '', s, flags=re.S)
           s = re.sub(r'\n\s*<section id="links" hidden>.*?</section>', '', s, flags=re.S)
+          second = """
+              <button class="card pay" id="c-pay2" type="button" style="--c:#8a4dff">
+                <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="5" width="19" height="14" rx="3"/><path d="M2.5 10h19M6.5 15h4"/></svg></span>
+                <span class="txt"><small class="brandname">InstaPay · ليكود</small><h2>PAY WITH INSTAPAY</h2><p>Pay to Lekod</p></span>
+                <span class="go pill">PAY NOW</span>
+              </button>
+          """
+          if 'id="c-pay2"' not in s:
+              s = s.replace('    <a class="card fb"', second + '\\n    <a class="card fb"', 1)
           p.write_text(s)
           PY
       - name: Commit website files to the Pages source
