@@ -1,55 +1,84 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>ZEKO MINI MARKET</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>ZEKO MINI MARKET — Your World. One Place.</title>
+<meta name="description" content="ZEKO MINI MARKET — pay, chat and follow us in one place.">
 <meta name="theme-color" content="#000000">
-<style>
-html,body{margin:0;min-height:100%;background:#000;color:#f4ece0;font:16px system-ui,Arial,sans-serif}
-main{min-height:100vh;display:grid;place-content:center;text-align:center;padding:24px;box-sizing:border-box}
-h1{color:#ffc54a;letter-spacing:2px}p{color:#cdbca4}
-</style>
+<link rel="icon" href="assets/icon.png">
+<link rel="preload" as="image" href="assets/logo.webp">
+<link rel="stylesheet" href="style.css">
 </head>
-<body>
-<main id="loader"><h1>ZEKO MINI MARKET</h1><p>Loading your experience…</p></main>
-<script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
-<script>
-(async()=>{
- try{
-  if(!window.JSZip) throw new Error('ZIP library did not load');
-  const zipUrl='https://raw.githubusercontent.com/webo-sito/zeko-mini-market/main/zeko-mini-market.zip';
-  const response=await fetch(zipUrl,{cache:'no-store'});
-  if(!response.ok) throw new Error('Could not download site package ('+response.status+')');
-  const zip=await JSZip.loadAsync(await response.arrayBuffer());
-  const names=['zeko/index.html','zeko/style.css','zeko/script.js','zeko/config.js','zeko/assets/logo.webp','zeko/assets/icon.png'];
-  const files={};
-  for(const name of names){
-   const entry=zip.file(name);
-   if(!entry) throw new Error('Missing file in ZIP: '+name);
-   let blob=await entry.async('blob');
-   if(name==='zeko/script.js'){
-    let js=await entry.async('text');
-    js=js.replace('function finish(){if(done)return;done=1;', 'function finish(){if(done===1)return;done=1;');
-    js=js.replace('if(reduce){done=2;finish()}', 'if(reduce){finish()}');
-    blob=new Blob([js],{type:'text/javascript'});
-   }
-   const type=name.endsWith('.css')?'text/css':name.endsWith('.js')?'text/javascript':name.endsWith('.png')?'image/png':name.endsWith('.webp')?'image/webp':'text/html';
-   files[name]=URL.createObjectURL(new Blob([blob],{type}));
-  }
-  let html=await zip.file('zeko/index.html').async('text');
-  html=html.replace('viewBox="0 0 200 260"','viewBox="0 0 300 280"');
-  html=html.replaceAll('href="style.css"','href="'+files['zeko/style.css']+'"')
-    .replaceAll('src="config.js"','src="'+files['zeko/config.js']+'"')
-    .replaceAll('src="script.js"','src="'+files['zeko/script.js']+'"')
-    .replaceAll('href="assets/icon.png"','href="'+files['zeko/assets/icon.png']+'"')
-    .replaceAll('href="assets/logo.webp"','href="'+files['zeko/assets/logo.webp']+'"')
-    .replaceAll('src="assets/logo.webp"','src="'+files['zeko/assets/logo.webp']+'"');
-  document.open();document.write(html);document.close();
- }catch(error){
-  document.getElementById('loader').innerHTML='<h1>ZEKO MINI MARKET</h1><p>'+String(error.message||error)+'</p><p>Please check your connection and refresh.</p>';
- }
-})();
-</script>
+<body class="intro-on">
+<canvas id="fx" aria-hidden="true"></canvas>
+
+<div id="intro" aria-hidden="true">
+  <div class="beam"></div>
+  <svg class="man" viewBox="0 0 300 280">
+    <defs>
+      <linearGradient id="rim" x1="1" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd27a"/><stop offset=".5" stop-color="#ff8a1f"/><stop offset="1" stop-color="#7a3a08"/></linearGradient>
+      <linearGradient id="bod" x1="1" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a1d10"/><stop offset="1" stop-color="#050505"/></linearGradient>
+    </defs>
+    <g fill="url(#bod)" stroke="url(#rim)" stroke-width="1.6" stroke-linejoin="round">
+      <path d="M0 260V228C18 212 52 202 70 192V168C58 152 50 132 52 108C54 70 78 40 112 38C140 36 158 52 160 78L164 94C170 104 180 116 180 118C176 122 168 124 168 127C170 131 168 134 165 136C168 140 166 144 164 147C166 156 160 166 150 170C140 174 134 178 134 186C150 196 190 206 200 222L280 246V260Z"/>
+      <path d="M160 190L280 270V206L186 176Z"/>
+      <rect x="166" y="140" width="8" height="34" rx="3.5" transform="rotate(8 170 140)"/>
+      <ellipse cx="173" cy="182" rx="14" ry="15"/>
+    </g>
+    <circle class="ember" cx="168" cy="140" r="2.6" fill="#ff7a1a"/>
+  </svg>
+  <div class="logo-intro"><img src="assets/logo.webp" alt="ZEKO MINI MARKET"><i class="ln"></i></div>
+  <button id="skip" type="button">SKIP</button>
+</div>
+
+<main id="app">
+  <header class="hero">
+    <img class="logo" src="assets/logo.webp" alt="ZEKO MINI MARKET logo" width="683" height="720">
+    <h1><span>WELCOME TO</span><b class="gold">ZEKO MINI MARKET</b></h1>
+    <p class="tag">YOUR WORLD. ONE PLACE.</p>
+    <p class="sub">Everything you need, all in one place.</p>
+  </header>
+
+  <section class="cards">
+    <button class="card pay" id="c-pay" type="button" style="--c:#8a4dff">
+      <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="5" width="19" height="14" rx="3"/><path d="M2.5 10h19M6.5 15h4"/></svg></span>
+      <span class="txt"><small class="brandname">InstaPay</small><h2>PAY WITH INSTAPAY</h2><p>Fast, Easy &amp; Secure Payment</p></span>
+      <span class="go pill">PAY NOW</span>
+    </button>
+    <a class="card fb" id="c-fb" href="#" target="_blank" rel="noopener noreferrer" style="--c:#1877f2">
+      <span class="ico"><svg viewBox="0 0 320 512" width="18"><path fill="#fff" d="M279.14 288l14.22-92.66h-88.91v-60.13c0-25.35 12.42-50.06 52.24-50.06h40.42V6.26S260.43 0 225.36 0c-73.22 0-121.08 44.38-121.08 124.72v70.62H22.89V288h81.39v224h100.17V288z"/></svg></span>
+      <span class="txt"><h2>FOLLOW US ON FACEBOOK</h2><p>Stay Connected With ZEKO</p></span>
+      <span class="go">&rsaquo;</span>
+    </a>
+    <a class="card wa" id="c-wa" href="#" target="_blank" rel="noopener noreferrer" style="--c:#25d366">
+      <span class="ico"><svg viewBox="0 0 24 24" width="30"><path fill="none" stroke="#fff" stroke-width="1.7" stroke-linejoin="round" d="M12 3a9 9 0 0 0-7.7 13.6L3 21l4.5-1.2A9 9 0 1 0 12 3z"/><path fill="#fff" d="M17.5 14.4c-.3-.1-1.8-.9-2-1s-.5-.1-.7.1-.8 1-1 1.2-.4.2-.7.1a8.3 8.3 0 0 1-2.4-1.5 9 9 0 0 1-1.7-2.1c-.2-.3 0-.5.1-.6l.5-.5.3-.5c.1-.2 0-.4 0-.5l-.9-2.2c-.2-.6-.5-.5-.7-.5h-.6a1.2 1.2 0 0 0-.9.4 3.7 3.7 0 0 0-1.1 2.7 6.4 6.4 0 0 0 1.3 3.4 14.6 14.6 0 0 0 5.6 4.9c2.1.9 2.9 1 3.9.8a3.3 3.3 0 0 0 2.2-1.5 2.7 2.7 0 0 0 .2-1.5c-.1-.1-.3-.2-.6-.3z" transform="translate(.3 -.5)scale(.97)"/></svg></span>
+      <span class="txt"><h2>CHAT WITH US</h2><p>Contact ZEKO Directly</p></span>
+      <span class="go">&rsaquo;</span>
+    </a>
+    <button class="card all" id="c-all" type="button" style="--c:#ffa21f" aria-expanded="false" aria-controls="links">
+      <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg></span>
+      <span class="txt"><h2>DISCOVER ALL OUR LINKS</h2><p>Everything About ZEKO in One Place</p></span>
+      <span class="go chev">&rsaquo;</span>
+    </button>
+  </section>
+
+  <section id="links" hidden><h3 class="gold">ALL OUR LINKS</h3><ul id="linkList"></ul></section>
+
+  <footer>
+    <b class="gold">ZEKO MINI MARKET</b>
+    <span>YOUR WORLD. ONE PLACE.</span>
+    <small>&copy; <span id="yr">2025</span> ZEKO MINI MARKET. All rights reserved. &bull; Adults 18+ only.</small>
+  </footer>
+</main>
+
+<div id="modal" hidden><div class="box" role="dialog" aria-modal="true" aria-label="InstaPay payment">
+  <h3 class="gold">PAY WITH INSTAPAY</h3><p id="payTxt"></p>
+  <div class="row"><button id="copy" type="button">COPY</button><button id="close" type="button">CLOSE</button></div>
+</div></div>
+<div id="toast" role="status"></div>
+
+<script src="config.js"></script>
+<script src="script.js"></script>
 </body>
 </html>
