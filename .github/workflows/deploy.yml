@@ -33,6 +33,12 @@ jobs:
           js = script.read_text()
           js = js.replace('function finish(){if(done)return;done=1;', 'function finish(){if(done===1)return;done=1;')
           js = js.replace('if(reduce){done=2;finish()}', 'if(reduce){finish()}')
+          js = re.sub(
+              r"const list=\$\('#linkList'\),links=\$\('#links'\),all=\$\('#c-all'\);.*?all\.onclick=.*?\};\n",
+              "/* Extra-links panel removed; skip its old event bindings. */\n",
+              js,
+              flags=re.S
+          )
           script.write_text(js)
           readme = Path("README.md")
           if readme.exists():
