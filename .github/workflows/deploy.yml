@@ -25,6 +25,23 @@ jobs:
           mkdir -p _site
           unzip -q zeko-mini-market.zip -d extracted
           cp -a extracted/zeko/. _site/
+          python3 - <<'PY'
+          from pathlib import Path
+          html = Path("_site/index.html")
+          page = html.read_text()
+          page = page.replace('viewBox="0 0 200 260"', 'viewBox="0 0 300 280"')
+          html.write_text(page)
+          script = Path("_site/script.js")
+          js = script.read_text()
+          js = js.replace('function finish(){if(done)return;done=1;', 'function finish(){if(done===1)return;done=1;')
+          js = js.replace('if(reduce){done=2;finish()}', 'if(reduce){finish()}')
+          script.write_text(js)
+          readme = Path("_site/README.md")
+          if readme.exists():
+              text = readme.read_text()
+              text = text.replace('For users who prefer reduced motion, the intro is skipped.', 'For users who prefer reduced motion, the intro is skipped and page scrolling remains available.')
+              readme.write_text(text)
+          PY
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
       - name: Upload website artifact
