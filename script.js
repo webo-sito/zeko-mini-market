@@ -14,6 +14,11 @@ $('#c-pay').onclick=()=>{
   if(ok(ip.link))return void window.open(ip.link,'_blank','noopener');
   $('#payTxt').textContent=ip.instructions||'Payment details are not set yet.';modal.hidden=false;$('#close').focus();
 };
+const ip2=C.instapay2||{};
+$('#c-pay2').onclick=()=>{
+  if(ip2.link) return void window.open(ip2.link,'_blank','noopener');
+  toast('Second InstaPay link is not set yet');
+};
 $('#close').onclick=()=>modal.hidden=true;modal.onclick=e=>{if(e.target===modal)modal.hidden=true};
 addEventListener('keydown',e=>{if(e.key==='Escape')modal.hidden=true});
 $('#copy').onclick=async()=>{try{await navigator.clipboard.writeText($('#payTxt').textContent);toast('Copied')}catch(e){toast('Press and hold the text to copy')}};
