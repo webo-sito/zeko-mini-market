@@ -40,6 +40,30 @@ jobs:
               text = text.replace('For users who prefer reduced motion, the intro is skipped.', 'For users who prefer reduced motion, the intro is skipped and page scrolling remains available.')
               readme.write_text(text)
           PY
+          cat > config.js <<'EOF'
+          /* ZEKO MINI MARKET — official links */
+          window.ZEKO_CONFIG = {
+            instapay: {
+              link: "https://ipn.eg/S/momenziko/instapay/3V017F",
+              instructions: ""
+            },
+            facebook: "https://www.facebook.com/share/1A1Rrmf2Ln/?mibextid=wwXIfr",
+            whatsapp: {
+              number: "201044383344",
+              message: "Hello ZEKO MINI MARKET"
+            },
+            social: []
+          };
+          EOF
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          p = Path("index.html")
+          s = p.read_text()
+          s = re.sub(r'\n\s*<button class="card all" id="c-all".*?</button>', '', s, flags=re.S)
+          s = re.sub(r'\n\s*<section id="links" hidden>.*?</section>', '', s, flags=re.S)
+          p.write_text(s)
+          PY
       - name: Commit website files to the Pages source
         run: |
           git config user.name "github-actions[bot]"
