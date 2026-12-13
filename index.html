@@ -27,11 +27,18 @@ h1{color:#ffc54a;letter-spacing:2px}p{color:#cdbca4}
   for(const name of names){
    const entry=zip.file(name);
    if(!entry) throw new Error('Missing file in ZIP: '+name);
-   const blob=await entry.async('blob');
+   let blob=await entry.async('blob');
+   if(name==='zeko/script.js'){
+    let js=await entry.async('text');
+    js=js.replace('function finish(){if(done)return;done=1;', 'function finish(){if(done===1)return;done=1;');
+    js=js.replace('if(reduce){done=2;finish()}', 'if(reduce){finish()}');
+    blob=new Blob([js],{type:'text/javascript'});
+   }
    const type=name.endsWith('.css')?'text/css':name.endsWith('.js')?'text/javascript':name.endsWith('.png')?'image/png':name.endsWith('.webp')?'image/webp':'text/html';
    files[name]=URL.createObjectURL(new Blob([blob],{type}));
   }
   let html=await zip.file('zeko/index.html').async('text');
+  html=html.replace('viewBox="0 0 200 260"','viewBox="0 0 300 280"');
   html=html.replaceAll('href="style.css"','href="'+files['zeko/style.css']+'"')
     .replaceAll('src="config.js"','src="'+files['zeko/config.js']+'"')
     .replaceAll('src="script.js"','src="'+files['zeko/script.js']+'"')
