@@ -13,6 +13,5 @@ window.ZEKO_CONFIG = {
     number: "201044383344",
     message: "Hello ZEKO MINI MARKET"
   },
-  googleReview: "https://g.page/r/CdZ4Y6jDkLcXEBI/review",
   social: []
 };
