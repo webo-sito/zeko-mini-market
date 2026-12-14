@@ -91,6 +91,21 @@ jobs:
           """
           if 'id="c-pay2"' not in s:
               s = s.replace('    <a class="card fb"', second + '\\n    <a class="card fb"', 1)
+          review = """
+              <a class="card review" id="c-review" href="https://g.page/r/CdZ4Y6jDkLcXEBI/review" target="_blank" rel="noopener noreferrer" style="--c:#d6a84f">
+                <span class="ico"><svg viewBox="0 0 24 24" width="30" fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 2.7 5.5 6.1.9-4.4 4.3 1 6.1-5.4-2.9-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></svg></span>
+                <span class="txt"><h2>RATE US ON GOOGLE</h2><p>Share Your Experience · Google Reviews</p></span>
+                <span class="go">&rsaquo;</span>
+              </a>
+          """
+          if 'id="c-review"' not in s:
+              wa = re.search(r'(<a class="card wa"\\b.*?</a>)', s, flags=re.S)
+              if wa:
+                  s = s[:wa.end()] + "\\n" + review + s[wa.end():]
+              else:
+                  fb = s.find('<a class="card fb"')
+                  if fb >= 0:
+                      s = s[:fb] + review + "\\n" + s[fb:]
           p.write_text(s)
           PY
       - name: Commit website files to the Pages source
