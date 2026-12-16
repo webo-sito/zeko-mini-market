@@ -114,6 +114,24 @@ jobs:
           google_logo = '<svg viewBox="0 0 48 48" width="30" height="30" aria-label="Google"><path fill="#4285F4" d="M43.6 24.5c0-1.4-.1-2.8-.4-4.1H24v7.8h11a9.4 9.4 0 0 1-4.1 6.2v5.1h6.6c3.9-3.6 6.1-8.8 6.1-15z"/><path fill="#34A853" d="M24 44c5.5 0 10.1-1.8 13.5-4.9l-6.6-5.1c-1.8 1.2-4.1 2-6.9 2-5.3 0-9.8-3.6-11.4-8.4H5.8v5.3A20 20 0 0 0 24 44z"/><path fill="#FBBC05" d="M12.6 27.6a12 12 0 0 1 0-7.2v-5.3H5.8a20 20 0 0 0 0 17.8z"/><path fill="#EA4335" d="M24 12.1c3 0 5.7 1 7.8 3.1l5.8-5.8C34.1 6.1 29.5 4 24 4A20 20 0 0 0 5.8 15.1l6.8 5.3c1.6-4.8 6.1-8.3 11.4-8.3z"/></svg>'
           s = re.sub(r'(<a class="card review".*?<span class="ico">).*?(</span>)', lambda m: m.group(1) + google_logo + m.group(2), s, count=1, flags=re.S)
           p.write_text(s)
+          # Add the creator's WhatsApp contact and credit to the generated site.
+          s = p.read_text()
+          contact = '    <p class="codze-contact">عايز كارت زي ده لمشروعك؟ <a href="https://wa.me/201066588483" target="_blank" rel="noopener noreferrer">Click here</a></p>\\n'
+          credit = '    <small class="powered">Powered by <b>codze™</b></small>\\n'
+          if 'class="codze-contact"' not in s:
+              s = s.replace('  </footer>', contact + credit + '  </footer>', 1)
+              p.write_text(s)
+          css = Path("style.css")
+          styles = """
+          /* codze creator contact + credit */
+          footer .codze-contact{display:block;margin:8px auto 2px;color:#f2d18a;font-size:12px;font-weight:700;line-height:1.7}
+          footer .codze-contact a{color:#35e0cf;text-decoration:none;font-weight:900;letter-spacing:1px;text-shadow:0 0 6px rgba(53,224,207,.8),0 0 14px rgba(53,224,207,.45)}
+          footer .powered{margin-top:2px;color:#b9ab97;font-size:11px;letter-spacing:1px}
+          footer .powered b{font:900 12px/1 inherit;letter-spacing:1.5px;color:#35e0cf;text-shadow:0 0 6px rgba(53,224,207,.8),0 0 14px rgba(53,224,207,.45)}
+          """
+          current_css = css.read_text()
+          if 'footer .codze-contact' not in current_css:
+              css.write_text(current_css + "\\n" + styles)
           PY
       - name: Commit website files to the Pages source
         run: |
