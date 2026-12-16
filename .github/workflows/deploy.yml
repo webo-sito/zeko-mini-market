@@ -120,7 +120,8 @@ jobs:
           credit = '    <small class="powered">Powered by <b>codze™</b></small>\\n'
           if 'class="codze-contact"' not in s:
               s = s.replace('  </footer>', contact + credit + '  </footer>', 1)
-              p.write_text(s)
+              s = s.replace(chr(92) + 'n', '')
+          p.write_text(s)
           css = Path("style.css")
           styles = """
           /* codze creator contact + credit */
